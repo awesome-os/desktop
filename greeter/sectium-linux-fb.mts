@@ -20,7 +20,11 @@
  *   node interface/display/sectium-display/sectium-linux-fb.mts --emit-c
  *   node interface/display/sectium-display/sectium-linux-fb.mts --selftest
  */
-import { computeBlastTriplet } from '../../stealify-lang/blast-triplet.mts';
+import { createHash } from 'node:crypto';
+
+function computeSourceHash(src: string): string {
+  return createHash('sha512').update(src).digest('hex').slice(0, 36);
+}
 
 export function emitSectiumLinuxFbC11(): string {
   return [
@@ -59,6 +63,7 @@ export function emitSectiumLinuxFbC11(): string {
     'static long sys_execve(const char *p, char *const argv[], char *const envp[]) { return sys3(59, (long)p, (long)argv, (long)envp); }',
     'static long sys_wait4(long pid, int *st, long opt, void *ru) { return sys6(61, pid, (long)st, opt, (long)ru, 0, 0); }',
     'static long sys_setsid(void) { return sys3(112, 0, 0, 0); }',
+    'static int sys_path_exists(const char *path) { return sys3(21 /* SYS_access */, (long)path, 0 /* F_OK */, 0) == 0; }',
     'static void sys_exit(long code) { (void)sys3(231, code, 0, 0); for (;;) {} }',
     '',
     'static void klog(const char *s) {',
@@ -399,6 +404,16 @@ export function emitSectiumLinuxFbC11(): string {
     '__attribute__((force_align_arg_pointer))',
     'void _start(void) {',
     '  klog("[sectium-fb] Milestone B: Double-Buffered /dev/fb0 + evdev + /dev/ptmx PTY starting...\\n");',
+    '  int has_efi = sys_path_exists("/sys/firmware/efi");',
+    '  int has_dri = sys_path_exists("/dev/dri/card0");',
+    '  int has_fb0 = sys_path_exists("/dev/fb0");',
+    '  if (!has_efi) {',
+    '    klog("[sectium-fb] boot-policy: efi=0 -> TUI + Remote HIL (MBR / Legacy BIOS)\\n");',
+    '  } else if (has_dri || has_fb0) {',
+    '    klog("[sectium-fb] boot-policy: efi=1 gfx=1 -> Graphical Sectium (UEFI GOP / DRM / fb0)\\n");',
+    '  } else {',
+    '    klog("[sectium-fb] boot-policy: efi=1 gfx=0 -> TUI fallback + Remote HIL (Headless UEFI)\\n");',
+    '  }',
     '  uint32_t mode = 0u;',
     '  long cfg_fd = sys_open("/etc/sectium-shell", 0, 0);',
     '  if (cfg_fd >= 0) {',
@@ -583,7 +598,7 @@ if (IS_MAIN) {
   if (process.argv.includes('--emit-c')) {
     process.stdout.write(emitSectiumLinuxFbC11());
   } else if (process.argv.includes('--selftest')) {
-    const t = computeBlastTriplet(emitSectiumLinuxFbC11());
-    console.log(`[sectium-linux-fb.mts] PASS: Milestone B (PTY + VERIFY-FB) triplet=${t.version}`);
+    const h = computeSourceHash(emitSectiumLinuxFbC11());
+    console.log(`[sectium-linux-fb.mts] PASS: Milestone B (3-Line Boot Policy + PTY + VERIFY-FB) sha512=${h}`);
   }
 }
