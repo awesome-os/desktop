@@ -133,14 +133,17 @@ export function resolveCompilerPath(override?: string): string {
   if (override && existsSync(override)) return override;
   const envCc = process.env.B8G_CC;
   if (envCc && existsSync(envCc)) return envCc;
+  const forgeRoot = process.env.AWESOME_OS_FORGE_ROOT;
+  const binName = process.platform === 'win32' ? 'b8g-cc.exe' : 'b8g-cc';
   const candidates = [
-    'E:\\awesome-os-repositorys\\compiler\\out\\oci\\bin\\b8g-cc.exe',
-    resolve(SHELLS_DIR, '..', '..', '..', 'awesome-os-repositorys', 'compiler', 'out', 'oci', 'bin', 'b8g-cc.exe'),
+    ...(forgeRoot ? [join(forgeRoot, 'awesome-os-repositorys', 'compiler', 'out', 'oci', 'bin', binName)] : []),
+    resolve(SHELLS_DIR, '..', '..', '..', '..', '..', 'awesome-os-repositorys', 'compiler', 'out', 'oci', 'bin', binName),
+    resolve(SHELLS_DIR, '..', '..', 'repositorys', 'compiler', 'out', 'oci', 'bin', binName),
   ];
   for (const c of candidates) {
     if (existsSync(c)) return c;
   }
-  return 'b8g-cc';
+  return binName;
 }
 
 export function sha512Hex(data: Buffer | string): string {
