@@ -5,12 +5,12 @@
   "defaultDesktop": "sectium-desktop",
   "defaultGreeter": "lumi-chromatic-greeter",
   "boot": {
-    "init": "./boot/src/init.c",
-    "limineConfig": "./boot/config/limine.conf",
-    "systemDefinition": "./boot/config/system.json",
-    "netbootIpxe": "./boot/netboot/boot.ipxe",
-    "hypervLauncher": "./boot/scripts/run-hyperv.ps1",
-    "qemuLauncher": "./boot/scripts/run-qemu.ps1"
+    "init": "repository://github.com/awesome-os/init@main/pid1/init.c",
+    "limineConfig": "repository://github.com/awesome-os/init@main/boot-uefi/config/limine.conf",
+    "systemDefinition": "repository://github.com/awesome-os/init@main/boot-uefi/config/system.json",
+    "netbootIpxe": "repository://github.com/awesome-os/init@main/boot-net/boot.ipxe",
+    "hypervLauncher": "repository://github.com/awesome-os/init@main/boot-win/run-hyperv.ps1",
+    "qemuLauncher": "repository://github.com/awesome-os/init@main/boot-win/run-qemu.ps1"
   },
   "devices": {
     "localities": ["local", "remote"],

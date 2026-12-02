@@ -23,9 +23,10 @@ describe('awesome-os/desktop — Unified Cross-Platform OS Foundation', () => {
     assert.deepEqual(m.devices?.localities, ['local', 'remote']);
     assert.deepEqual(m.devices?.surfaces, ['terminal', 'desktop']);
     assert.equal(m.devices?.management.remoteDeployable, true);
-    assert.equal(fs.existsSync(path.join(import.meta.dirname, 'boot', 'src', 'init.c')), true);
-    assert.equal(fs.existsSync(path.join(import.meta.dirname, 'boot', 'config', 'limine.conf')), true);
-    assert.equal(fs.existsSync(path.join(import.meta.dirname, 'boot', 'netboot', 'boot.ipxe')), true);
+    assert.equal(m.boot?.init.includes('awesome-os/init@main/pid1/init.c'), true);
+    assert.equal(m.boot?.limineConfig.includes('awesome-os/init@main/boot-uefi/config/limine.conf'), true);
+    assert.equal(m.boot?.netbootIpxe.includes('awesome-os/init@main/boot-net/boot.ipxe'), true);
+    assert.equal(fs.existsSync(path.join(import.meta.dirname, 'shells', 'sectium-shells.mts')), true);
   });
 
   it('links bootscreen -> greeter -> local/remote terminal/desktop devices -> desktop UI adapters', () => {
