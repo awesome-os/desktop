@@ -1,6 +1,7 @@
 {
   "name": "@awesome-os/awesome-os-desktop",
-  "version": "1.0.0",
+  "version": "0.0.0-tc2c82397.2758a7d7.342d041c.0",
+  "legacyVersion": "1.0.0",
   "description": "Awesome-OS Desktop — 100% Holo-native Startup Desktop & Greeter Chooser with zero T2 SDE dependency",
   "type": "module",
   "main": "./index.mts",
